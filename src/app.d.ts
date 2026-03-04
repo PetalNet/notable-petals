@@ -9,6 +9,10 @@ declare global {
 			session?: Session;
 		}
 
+		interface PrivateEnv {
+			ENCRYPTION_MASTER_KEY: string;
+		}
+
 		// interface Error {}
 		// interface PageData {}
 		// interface PageState {}

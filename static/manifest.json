@@ -1,0 +1,10 @@
+{
+	"name": "Notable Petals",
+	"short_name": "Notable",
+	"description": "A self-hosted, local-first, end-to-end encrypted notes app",
+	"start_url": "/",
+	"display": "standalone",
+	"background_color": "#ffffff",
+	"theme_color": "#4f46e5",
+	"icons": []
+}

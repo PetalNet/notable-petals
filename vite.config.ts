@@ -3,6 +3,8 @@ import devtoolsJson from 'vite-plugin-devtools-json';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'vitest/config';
 import { sveltekit } from '@sveltejs/kit/vite';
+import wasm from 'vite-plugin-wasm';
+import topLevelAwait from 'vite-plugin-top-level-await';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { storybookTest } from '@storybook/addon-vitest/vitest-plugin';
@@ -12,7 +14,14 @@ const dirname =
 
 // More info at: https://storybook.js.org/docs/next/writing-tests/integrations/vitest-addon
 export default defineConfig({
-	plugins: [tailwindcss(), sveltekit(), devtoolsJson()],
+	plugins: [wasm(), topLevelAwait(), tailwindcss(), sveltekit(), devtoolsJson()],
+	server: {
+		hmr: {
+			// Let HMR WebSocket use the same port as the dev server
+			// (avoids mismatch when Vite falls back to a different port)
+			port: undefined
+		}
+	},
 	test: {
 		expect: {
 			requireAssertions: true
