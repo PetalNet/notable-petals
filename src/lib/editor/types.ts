@@ -27,6 +27,7 @@ export interface FileTypeEditor {
 export interface TextEditor extends FileTypeEditor {
 	readonly mode: EditorMode;
 	setMode(mode: EditorMode): void;
+	executeCommand(actionId: string): void;
 	onModeChange?: (mode: EditorMode) => void;
 }
 

@@ -80,7 +80,7 @@
 	</div>
 
 	<!-- Toolbar -->
-	<EditorToolbar />
+	<EditorToolbar onaction={(action) => textEditor?.executeCommand(action.id)} />
 
 	<!-- Editor area -->
 	<div class="editor-container min-h-0 flex-1 overflow-auto" bind:this={editorContainer}></div>

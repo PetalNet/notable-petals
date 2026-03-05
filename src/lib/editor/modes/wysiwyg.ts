@@ -5,6 +5,7 @@ export interface WysiwygModeInstance {
 	getContent(): string;
 	setContent(content: string): void;
 	focus(): void;
+	executeCommand(actionId: string): void;
 }
 
 /**
@@ -71,11 +72,20 @@ export async function createWysiwygMode(
 	doc: LoroDoc,
 	initialContent?: string
 ): Promise<WysiwygModeInstance> {
-	const { Editor, rootCtx, defaultValueCtx, editorViewCtx, editorViewOptionsCtx } = await import(
-		'@milkdown/kit/core'
-	);
+	const { Editor, rootCtx, defaultValueCtx, editorViewCtx, editorViewOptionsCtx, commandsCtx } =
+		await import('@milkdown/kit/core');
 	const { serializerCtx, parserCtx } = await import('@milkdown/kit/core');
 	const { commonmark } = await import('@milkdown/preset-commonmark');
+	const {
+		toggleStrongCommand,
+		toggleEmphasisCommand,
+		toggleInlineCodeCommand,
+		wrapInHeadingCommand,
+		wrapInBulletListCommand,
+		wrapInOrderedListCommand,
+		wrapInBlockquoteCommand,
+		createCodeBlockCommand
+	} = await import('@milkdown/preset-commonmark');
 
 	// Read content from Loro (or use initialContent for a brand-new doc)
 	const text = doc.getText('content');
@@ -171,6 +181,61 @@ export async function createWysiwygMode(
 
 		focus() {
 			editorInstance.action((ctx) => {
+				const view = ctx.get(editorViewCtx);
+				view.focus();
+			});
+		},
+
+		executeCommand(actionId: string) {
+			editorInstance.action((ctx) => {
+				const cmd = ctx.get(commandsCtx);
+				switch (actionId) {
+					case 'bold':
+						cmd.call(toggleStrongCommand.key);
+						break;
+					case 'italic':
+						cmd.call(toggleEmphasisCommand.key);
+						break;
+					case 'code':
+						cmd.call(toggleInlineCodeCommand.key);
+						break;
+					case 'h1':
+						cmd.call(wrapInHeadingCommand.key, 1);
+						break;
+					case 'h2':
+						cmd.call(wrapInHeadingCommand.key, 2);
+						break;
+					case 'h3':
+						cmd.call(wrapInHeadingCommand.key, 3);
+						break;
+					case 'bullet-list':
+						cmd.call(wrapInBulletListCommand.key);
+						break;
+					case 'ordered-list':
+						cmd.call(wrapInOrderedListCommand.key);
+						break;
+					case 'blockquote':
+						cmd.call(wrapInBlockquoteCommand.key);
+						break;
+					case 'code-block':
+						cmd.call(createCodeBlockCommand.key);
+						break;
+					case 'strikethrough': {
+						// Strikethrough not in commonmark preset — apply via ProseMirror directly
+						const view = ctx.get(editorViewCtx);
+						const { state, dispatch } = view;
+						const markType = state.schema.marks['strikethrough'];
+						if (!markType) break;
+						const { from, to } = state.selection;
+						if (state.doc.rangeHasMark(from, to, markType)) {
+							dispatch(state.tr.removeMark(from, to, markType));
+						} else {
+							dispatch(state.tr.addMark(from, to, markType.create()));
+						}
+						break;
+					}
+				}
+				// Re-focus after command
 				const view = ctx.get(editorViewCtx);
 				view.focus();
 			});

@@ -4,7 +4,7 @@ import type { TextEditor, EditorMode, NoteDocumentRef, EditorSnapshot } from './
 export function createTextEditor(docRef: NoteDocumentRef): TextEditor {
 	let currentMode: EditorMode = 'source';
 	let container: HTMLElement | null = null;
-	let activeMode: { destroy(): void; getContent(): string; setContent(s: string): void; focus(): void } | null = null;
+	let activeMode: { destroy(): void; getContent(): string; setContent(s: string): void; focus(): void; executeCommand(actionId: string): void } | null = null;
 
 	async function mountMode(el: HTMLElement, mode: EditorMode, initialContent?: string): Promise<void> {
 		if (mode === 'source') {
@@ -88,6 +88,10 @@ export function createTextEditor(docRef: NoteDocumentRef): TextEditor {
 
 		focus() {
 			activeMode?.focus();
+		},
+
+		executeCommand(actionId: string) {
+			activeMode?.executeCommand(actionId);
 		},
 
 		onModeChange: undefined
